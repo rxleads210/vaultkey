@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VaultKey — Hardware Crypto Wallet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --blue: #0066FF;
+    --blue-light: #E8F0FF;
+    --blue-mid: #3385FF;
+    --black: #080C14;
+    --gray-900: #111827;
+    --gray-700: #374151;
+    --gray-500: #6B7280;
+    --gray-300: #D1D5DB;
+    --gray-100: #F3F4F6;
+    --white: #FFFFFF;
+    --border: #E5E7EB;
+    --radius: 12px;
+    --radius-lg: 20px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.06);
+    --shadow-lg: 0 8px 40px rgba(0,0,0,0.10);
+    --font-mono: 'Space Mono', monospace;
+    --font-sans: 'DM Sans', sans-serif;
+  }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body { font-family: var(--font-sans); background: var(--white); color: var(--gray-900); line-height: 1.6; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--gray-100); }
+  ::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 3px; }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+  .section { padding: 96px 0; }
+  .section-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue); margin-bottom: 16px; display: block; }
+  .section-title { font-family: var(--font-mono); font-size: clamp(28px, 4vw, 40px); font-weight: 700; line-height: 1.15; color: var(--black); margin-bottom: 20px; }
+  .section-sub { font-size: 17px; color: var(--gray-500); max-width: 520px; font-weight: 300; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 26px; border-radius: 8px; font-family: var(--font-sans); font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; border: none; text-decoration: none; white-space: nowrap; }
+  .btn-primary { background: var(--blue); color: var(--white); }
+  .btn-primary:hover { background: #0055DD; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(0,102,255,0.28); }
+  .btn-secondary { background: transparent; color: var(--gray-900); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--gray-500); background: var(--gray-100); }
+  .btn-outline-blue { background: transparent; color: var(--blue); border: 1px solid var(--blue); }
+  .btn-outline-blue:hover { background: var(--blue-light); }
+
+  /* NAV */
+  nav { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); height: 64px; display: flex; align-items: center; }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+  .logo { text-decoration: none; display: flex; align-items: center; }
+  .logo-img { height: 48px; width: auto; display: block; object-fit: contain; }
+  .logo-icon { width: 28px; height: 28px; background: var(--blue); border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+  .logo-icon svg { width: 16px; height: 16px; }
+  .nav-links { display: flex; align-items: center; gap: 36px; list-style: none; }
+  .nav-links a { font-size: 14px; color: var(--gray-700); text-decoration: none; transition: color 0.15s; font-weight: 400; }
+  .nav-links a:hover { color: var(--blue); }
+  .nav-cta { display: flex; align-items: center; gap: 12px; }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; }
+  .hamburger span { width: 22px; height: 2px; background: var(--black); border-radius: 2px; transition: all 0.3s; display: block; }
+
+  /* HERO */
+  #hero { padding: 100px 0 80px; border-bottom: 1px solid var(--border); }
+  .hero-inner { display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 720px; margin: 0 auto; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: var(--blue-light); color: var(--blue); padding: 6px 14px; border-radius: 100px; font-size: 12px; font-family: var(--font-mono); letter-spacing: 0.08em; margin-bottom: 28px; }
+  .hero-badge::before { content: ''; width: 6px; height: 6px; background: var(--blue); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.8); } }
+  .hero-title { font-family: var(--font-mono); font-size: clamp(36px, 5vw, 58px); font-weight: 700; line-height: 1.08; color: var(--black); margin-bottom: 24px; letter-spacing: -0.03em; }
+  .hero-title span { color: var(--blue); }
+  .hero-sub { font-size: 18px; color: var(--gray-500); font-weight: 300; line-height: 1.65; margin-bottom: 40px; max-width: 540px; margin-left: auto; margin-right: auto; }
+  .hero-buttons { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .hero-trust { margin-top: 48px; display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; }
+  .hero-trust-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--gray-500); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; }
+  .hero-trust-item svg { color: var(--blue); flex-shrink: 0; }
+
+  /* DEVICE VISUAL */
+  .hero-visual { display: flex; align-items: center; justify-content: center; position: relative; margin-top: 64px; }
+  .device-stage { position: relative; width: 380px; height: 200px; display: flex; align-items: center; justify-content: center; }
+  .device-ring { position: absolute; border-radius: 50%; border: 1px solid var(--border); animation: spin-slow linear infinite; }
+  .device-ring-1 { width: 320px; height: 320px; animation-duration: 30s; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+  .device-ring-2 { width: 240px; height: 240px; animation-duration: 20s; animation-direction: reverse; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+  .device-ring-1::after, .device-ring-2::after { content: ''; position: absolute; top: -4px; left: 50%; width: 8px; height: 8px; background: var(--blue); border-radius: 50%; transform: translateX(-50%); box-shadow: 0 0 12px rgba(0,102,255,0.5); }
+  @keyframes spin-slow { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+  .device-body { position: relative; z-index: 2; width: 180px; height: 72px; background: var(--white); border-radius: 14px; border: 1.5px solid var(--border); box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,0.8); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
+  .device-screen { width: 80px; height: 44px; background: var(--black); border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+  .device-screen-text { font-family: var(--font-mono); font-size: 7px; color: #00FF88; letter-spacing: 0.04em; text-align: center; line-height: 1.5; }
+  .device-buttons { display: flex; flex-direction: column; gap: 8px; }
+  .device-button { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--gray-100); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.9); }
+  .device-button::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--gray-300); }
+  .device-usbc { width: 20px; height: 8px; background: var(--gray-300); border-radius: 4px; position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); }
+  .device-led { width: 8px; height: 8px; background: #00FF88; border-radius: 50%; box-shadow: 0 0 10px rgba(0,255,136,0.7); animation: glow 2s ease-in-out infinite; position: absolute; top: 8px; right: 8px; }
+  @keyframes glow { 0%, 100% { box-shadow: 0 0 6px rgba(0,255,136,0.5); } 50% { box-shadow: 0 0 18px rgba(0,255,136,0.9); } }
+  .device-dots { position: absolute; inset: 0; z-index: 1; }
+  .device-dot { position: absolute; width: 5px; height: 5px; background: var(--blue); border-radius: 50%; opacity: 0.15; }
+  .device-dot:nth-child(1) { top: 15%; left: 10%; animation: float 4s ease-in-out infinite; }
+  .device-dot:nth-child(2) { top: 75%; right: 8%; animation: float 5s ease-in-out infinite 1s; }
+  .device-dot:nth-child(3) { top: 40%; right: 5%; animation: float 3.5s ease-in-out infinite 0.5s; }
+  .device-dot:nth-child(4) { bottom: 20%; left: 8%; animation: float 4.5s ease-in-out infinite 1.5s; }
+  @keyframes float { 0%, 100% { transform: translateY(0); opacity: 0.15; } 50% { transform: translateY(-8px); opacity: 0.35; } }
+
+  /* SPECS BAR */
+  #specs { padding: 40px 0; border-bottom: 1px solid var(--border); background: var(--gray-100); }
+  .specs-grid { display: flex; justify-content: center; gap: 48px; flex-wrap: wrap; }
+  .spec-item { display: flex; align-items: center; gap: 10px; }
+  .spec-icon { width: 36px; height: 36px; background: var(--blue-light); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--blue); flex-shrink: 0; }
+  .spec-label { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--black); letter-spacing: 0.04em; }
+
+  /* STATS */
+  #stats { padding: 64px 0; border-bottom: 1px solid var(--border); background: var(--white); }
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+  .stat-item { padding: 32px 40px; border-right: 1px solid var(--border); text-align: left; }
+  .stat-item:last-child { border-right: none; }
+  .stat-number { font-family: var(--font-mono); font-size: clamp(32px, 4vw, 44px); font-weight: 700; color: var(--black); letter-spacing: -0.04em; line-height: 1; margin-bottom: 8px; display: block; }
+  .stat-number .accent { color: var(--blue); }
+  .stat-desc { font-size: 14px; color: var(--gray-500); font-weight: 400; }
+
+  /* HOW IT WORKS */
+  #howitworks { background: var(--gray-100); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 56px; position: relative; }
+  .steps-grid::before { content: ''; position: absolute; top: 28px; left: calc(16.66% + 28px); right: calc(16.66% + 28px); height: 1px; background: var(--border); z-index: 0; }
+  .step { position: relative; z-index: 1; padding: 0 40px; }
+  .step-num { width: 56px; height: 56px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--white); font-family: var(--font-mono); font-size: 18px; font-weight: 700; color: var(--blue); display: flex; align-items: center; justify-content: center; margin-bottom: 28px; box-shadow: 0 2px 12px rgba(0,0,0,0.05); }
+  .step-title { font-family: var(--font-mono); font-size: 17px; font-weight: 700; color: var(--black); margin-bottom: 12px; }
+  .step-desc { font-size: 14px; color: var(--gray-500); line-height: 1.7; }
+
+  /* FEATURES */
+  #features { background: var(--white); }
+  .features-header { margin-bottom: 56px; }
+  .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+  .feature-card { background: var(--white); padding: 40px 36px; transition: background 0.2s; }
+  .feature-card:hover { background: #FAFBFF; }
+  .feature-icon { width: 44px; height: 44px; background: var(--blue-light); border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 24px; color: var(--blue); }
+  .feature-name { font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--black); margin-bottom: 12px; }
+  .feature-desc { font-size: 14px; color: var(--gray-500); line-height: 1.7; }
+
+  /* SECURITY */
+  #security { background: var(--black); padding: 96px 0; }
+  .security-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+  .security-label { color: rgba(255,255,255,0.4); }
+  .security-title { font-family: var(--font-mono); font-size: clamp(26px, 3.5vw, 38px); font-weight: 700; color: var(--white); line-height: 1.15; margin-bottom: 20px; }
+  .security-title span { color: var(--blue); }
+  .security-sub { font-size: 16px; color: rgba(255,255,255,0.55); font-weight: 300; line-height: 1.7; margin-bottom: 32px; }
+  .security-points { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  .security-points li { display: flex; align-items: flex-start; gap: 12px; font-size: 14px; color: rgba(255,255,255,0.75); line-height: 1.6; }
+  .security-points li::before { content: ''; width: 18px; height: 18px; min-width: 18px; background: rgba(0,102,255,0.2); border: 1px solid var(--blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-top: 2px; background-image: url("data:image/svg+xml,%3Csvg width='10' height='10' viewBox='0 0 10 10' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 5l2 2 4-4' stroke='%230066FF' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: center; }
+  .security-visual { position: relative; }
+  .security-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: var(--radius-lg); padding: 32px; }
+  .security-card-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .security-card-row:last-child { border-bottom: none; }
+  .security-card-label { font-size: 13px; color: rgba(255,255,255,0.4); font-family: var(--font-mono); }
+  .security-card-value { font-size: 13px; color: rgba(255,255,255,0.85); font-weight: 500; }
+  .badge-green { background: rgba(0,200,100,0.12); color: #00C864; border: 1px solid rgba(0,200,100,0.2); padding: 3px 10px; border-radius: 100px; font-size: 11px; font-family: var(--font-mono); }
+  .badge-blue { background: rgba(0,102,255,0.12); color: var(--blue); border: 1px solid rgba(0,102,255,0.2); padding: 3px 10px; border-radius: 100px; font-size: 11px; font-family: var(--font-mono); }
+
+  /* COINS */
+  #coins { background: var(--white); }
+  .coins-header { margin-bottom: 48px; }
+  .coins-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+  .coin-tag { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; background: var(--white); border: 1px solid var(--border); border-radius: 100px; font-size: 13px; color: var(--gray-700); font-weight: 500; transition: all 0.2s; cursor: default; }
+  .coin-tag:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+  .coin-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); opacity: 0.5; }
+  .coins-more { font-size: 14px; color: var(--gray-500); margin-top: 24px; font-style: italic; }
+
+  /* MODELS */
+  #models { background: var(--gray-100); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .models-header { margin-bottom: 56px; }
+  .models-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; max-width: 800px; }
+  .model-card { background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius-lg); padding: 36px; position: relative; transition: all 0.2s; }
+  .model-card:hover { border-color: var(--blue); box-shadow: var(--shadow-lg); }
+  .model-card.recommended { border-color: var(--blue); }
+  .model-badge { position: absolute; top: -12px; left: 24px; background: var(--blue); color: var(--white); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; padding: 4px 12px; border-radius: 100px; }
+  .model-name { font-family: var(--font-mono); font-size: 20px; font-weight: 700; color: var(--black); margin-bottom: 4px; }
+  .model-price { font-family: var(--font-mono); font-size: 28px; font-weight: 700; color: var(--blue); margin-bottom: 20px; }
+  .model-features { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+  .model-features li { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--gray-700); }
+  .model-features li::before { content: '✓'; color: var(--blue); font-weight: 700; }
+
+  /* FAQ */
+  #faq { background: var(--white); }
+  .faq-header { margin-bottom: 56px; }
+  .faq-list { max-width: 720px; display: flex; flex-direction: column; gap: 0; border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+  .faq-item { border-bottom: 1px solid var(--border); }
+  .faq-item:last-child { border-bottom: none; }
+  .faq-q { width: 100%; text-align: left; background: none; border: none; padding: 24px 28px; display: flex; justify-content: space-between; align-items: center; gap: 16px; cursor: pointer; font-family: var(--font-sans); font-size: 15px; font-weight: 500; color: var(--black); transition: background 0.15s; }
+  .faq-q:hover { background: var(--gray-100); }
+  .faq-icon { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s; color: var(--gray-500); }
+  .faq-item.open .faq-icon { background: var(--blue); border-color: var(--blue); color: var(--white); transform: rotate(45deg); }
+  .faq-a { display: none; padding: 0 28px 24px; font-size: 14px; color: var(--gray-500); line-height: 1.75; }
+  .faq-item.open .faq-a { display: block; }
+
+  /* CTA */
+  #cta { padding: 100px 0; background: var(--black); position: relative; overflow: hidden; }
+  #cta::before { content: ''; position: absolute; top: -120px; right: -120px; width: 480px; height: 480px; border-radius: 50%; background: rgba(0,102,255,0.06); pointer-events: none; }
+  #cta::after { content: ''; position: absolute; bottom: -80px; left: -80px; width: 300px; height: 300px; border-radius: 50%; background: rgba(0,102,255,0.04); pointer-events: none; }
+  .cta-inner { text-align: center; position: relative; z-index: 1; }
+  .cta-label { color: rgba(255,255,255,0.4); margin-bottom: 20px; }
+  .cta-title { font-family: var(--font-mono); font-size: clamp(30px, 5vw, 48px); font-weight: 700; color: var(--white); margin-bottom: 20px; line-height: 1.1; letter-spacing: -0.03em; }
+  .cta-title span { color: var(--blue); }
+  .cta-sub { font-size: 17px; color: rgba(255,255,255,0.5); margin-bottom: 44px; font-weight: 300; }
+  .cta-buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-white { background: var(--white); color: var(--black); }
+  .btn-white:hover { background: var(--gray-100); transform: translateY(-1px); }
+  .btn-ghost { background: transparent; color: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.15); }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.4); color: var(--white); }
+
+  /* FOOTER */
+  footer { background: var(--white); border-top: 1px solid var(--border); padding: 56px 0 32px; }
+  .footer-top { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
+  .footer-logo { font-family: var(--font-mono); font-weight: 700; font-size: 16px; color: var(--black); display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+  .footer-tagline { font-size: 14px; color: var(--gray-500); line-height: 1.6; max-width: 220px; margin-bottom: 16px; }
+  .footer-contact { font-size: 13px; color: var(--gray-500); line-height: 2; }
+  .footer-contact a { color: var(--gray-700); text-decoration: none; }
+  .footer-contact a:hover { color: var(--blue); }
+  .footer-col-title { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray-900); font-weight: 700; margin-bottom: 16px; }
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .footer-links a { font-size: 14px; color: var(--gray-500); text-decoration: none; transition: color 0.15s; }
+  .footer-links a:hover { color: var(--blue); }
+  .footer-bottom { border-top: 1px solid var(--border); padding-top: 24px; }
+  .footer-disclaimer { font-size: 12px; color: var(--gray-500); line-height: 1.7; margin-bottom: 16px; max-width: 860px; }
+  .footer-bottom-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .footer-copy { font-size: 13px; color: var(--gray-500); }
+  .footer-legal { display: flex; gap: 20px; flex-wrap: wrap; }
+  .footer-legal a { font-size: 13px; color: var(--gray-500); text-decoration: none; }
+  .footer-legal a:hover { color: var(--blue); }
+
+  /* MODAL */
+  .modal-overlay { position: fixed; inset: 0; z-index: 1000; background: rgba(8,12,20,0.5); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 24px; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+  .modal-overlay.active { opacity: 1; pointer-events: all; }
+  .modal { background: var(--white); border-radius: var(--radius-lg); width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; box-shadow: 0 24px 80px rgba(0,0,0,0.18); transform: translateY(16px) scale(0.98); transition: transform 0.25s ease; }
+  .modal-overlay.active .modal { transform: translateY(0) scale(1); }
+  .modal.modal-wide { max-width: 720px; }
+  .modal-head { padding: 32px 36px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; position: sticky; top: 0; background: var(--white); border-radius: var(--radius-lg) var(--radius-lg) 0 0; z-index: 1; }
+  .modal-title { font-family: var(--font-mono); font-size: 20px; font-weight: 700; color: var(--black); }
+  .modal-close { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--gray-500); transition: all 0.15s; flex-shrink: 0; }
+  .modal-close:hover { background: var(--gray-100); color: var(--black); }
+  .modal-body { padding: 32px 36px 36px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-label { font-size: 13px; font-weight: 500; color: var(--gray-700); }
+  .form-input, .form-select, .form-textarea { padding: 11px 14px; border: 1.5px solid var(--border); border-radius: 8px; font-family: var(--font-sans); font-size: 14px; color: var(--gray-900); background: var(--white); transition: border-color 0.15s; outline: none; width: 100%; }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,102,255,0.08); }
+  .form-textarea { resize: vertical; min-height: 100px; }
+  .form-select { appearance: none; cursor: pointer; }
+  .form-note { font-size: 12px; color: var(--gray-500); margin-top: 12px; }
+  .form-note a { color: var(--blue); text-decoration: none; }
+  .form-success { text-align: center; padding: 32px 0; }
+  .form-success-icon { font-size: 40px; margin-bottom: 16px; }
+  .form-success h3 { font-family: var(--font-mono); font-size: 20px; margin-bottom: 8px; }
+  .form-success p { font-size: 14px; color: var(--gray-500); }
+  .form-notice { background: var(--blue-light); border-left: 3px solid var(--blue); padding: 14px 18px; border-radius: 0 8px 8px 0; margin-bottom: 24px; font-size: 13px; color: var(--gray-700); line-height: 1.6; }
+  .legal-body { padding: 32px 36px 36px; }
+  .legal-body h2 { font-family: var(--font-mono); font-size: 16px; margin: 28px 0 10px; color: var(--black); }
+  .legal-body h2:first-child { margin-top: 0; }
+  .legal-body p { font-size: 14px; color: var(--gray-600, #4B5563); line-height: 1.75; margin-bottom: 12px; }
+  .legal-body ul { font-size: 14px; color: var(--gray-600, #4B5563); line-height: 1.75; margin: 8px 0 12px 20px; }
+  .legal-body ul li { margin-bottom: 6px; }
+  .legal-date { font-size: 12px; color: var(--gray-500); margin-bottom: 24px; }
+  .legal-address { font-size: 13px; color: var(--gray-700); background: var(--gray-100); padding: 16px 20px; border-radius: 8px; margin-bottom: 24px; line-height: 1.8; border-left: 3px solid var(--blue); }
+  .product-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .product-opt { border: 1.5px solid var(--border); border-radius: 10px; padding: 16px 14px; cursor: pointer; transition: all 0.15s; text-align: center; }
+  .product-opt:hover { border-color: var(--blue); }
+  .product-opt.selected { border-color: var(--blue); background: var(--blue-light); }
+  .product-opt-name { font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--black); margin-bottom: 4px; }
+  .product-opt-price { font-size: 12px; color: var(--gray-500); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .stat-item { border-right: none; border-bottom: 1px solid var(--border); }
+    .stat-item:nth-child(1), .stat-item:nth-child(2) { border-right: 1px solid var(--border); }
+    .features-grid { grid-template-columns: 1fr 1fr; }
+    .steps-grid { grid-template-columns: 1fr; }
+    .steps-grid::before { display: none; }
+    .security-inner { grid-template-columns: 1fr; gap: 48px; }
+    .models-grid { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .product-options { grid-template-columns: 1fr; }
+    .modal-head, .modal-body, .legal-body { padding-left: 24px; padding-right: 24px; }
+  }
+  @media (max-width: 600px) {
+    .container { padding: 0 16px; }
+    .section { padding: 56px 0; }
+    #hero { padding: 72px 0 60px; }
+    .hero-title { font-size: clamp(32px, 9vw, 48px); }
+    .hero-sub { font-size: 16px; }
+    .hero-buttons { flex-direction: column; align-items: center; }
+    .hero-buttons .btn { width: 100%; max-width: 320px; justify-content: center; }
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .nav-links.open { display: flex; flex-direction: column; position: fixed; top: 64px; left: 0; right: 0; background: var(--white); border-bottom: 1px solid var(--border); padding: 24px 20px; gap: 20px; z-index: 99; }
+    .nav-links.open a { font-size: 16px; }
+    .features-grid { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .stat-item { padding: 24px 16px; }
+    .stat-item:nth-child(1) { border-right: 1px solid var(--border); }
+    .stat-item:nth-child(2) { border-right: none; }
+    .stat-item:nth-child(3) { border-right: 1px solid var(--border); }
+    .specs-grid { gap: 24px; }
+    .device-stage { width: 280px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <div class="container nav-inner">
+    <a href="#" class="logo">
+      VaultKey
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#security">Security</a></li>
+      <li><a href="#coins">Coins</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#" onclick="openModal('contactModal');return false;">Contact</a></li>
+    </ul>
+    <div class="nav-cta">
+      <button class="btn btn-primary" onclick="openModal('orderModal')">Order Now</button>
+      <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="container">
+    <div class="hero-inner">
+      <div class="hero-badge">5500+ Supported Coins &amp; Tokens</div>
+      <h1 class="hero-title">Your crypto.<br>Your keys.<br><span>Your control.</span></h1>
+      <p class="hero-sub">VaultKey is a compact hardware crypto wallet that stores your private keys completely offline. Every transaction is physically confirmed on-device — nothing moves without your approval.</p>
+      <div class="hero-buttons">
+        <button class="btn btn-primary" onclick="openModal('orderModal')">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 2h2l2 7h6l1-4H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="13" r="1" fill="currentColor"/><circle cx="12" cy="13" r="1" fill="currentColor"/></svg>
+          Order Now
+        </button>
+        <a href="#howitworks" class="btn btn-secondary">Learn More</a>
+      </div>
+      <div class="hero-trust">
+        <div class="hero-trust-item">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5L2 4.5v4.5c0 3.1 2.4 6 6 6.8 3.6-.8 6-3.7 6-6.8V4.5L8 1.5z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+          5500+ Coins
+        </div>
+        <div class="hero-trust-item">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="7" width="12" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          Secure Element Chip
+        </div>
+        <div class="hero-trust-item">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM4 10c0-2.2 1.8-4 4-4s4 1.8 4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          Bluetooth &amp; USB-C
+        </div>
+        <div class="hero-trust-item">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M8 3v10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/></svg>
+          100% Offline Storage
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="device-stage">
+          <div class="device-dots">
+            <div class="device-dot"></div>
+            <div class="device-dot"></div>
+            <div class="device-dot"></div>
+            <div class="device-dot"></div>
+          </div>
+          <div class="device-ring device-ring-1"></div>
+          <div class="device-ring device-ring-2"></div>
+          <div class="device-body">
+            <div class="device-led"></div>
+            <div class="device-screen">
+              <div class="device-screen-text">CONFIRM<br>TX?<br>▶ YES</div>
+            </div>
+            <div class="device-buttons">
+              <div class="device-button"></div>
+              <div class="device-button"></div>
+            </div>
+            <div class="device-usbc"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SPECS BAR -->
+<div id="specs">
+  <div class="container">
+    <div class="specs-grid">
+      <div class="spec-item">
+        <div class="spec-icon">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.4"/><path d="M6 9h6M9 6v6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </div>
+        <div class="spec-label">5500+ Coins</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-icon">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2L3 5v5c0 3.3 2.6 6.4 6 7.2 3.4-.8 6-3.9 6-7.2V5L9 2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="spec-label">Secure Element Chip</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-icon">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M5 9a4 4 0 0 1 8 0M3 9a6 6 0 0 1 12 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="9" cy="9" r="1.5" fill="currentColor"/></svg>
+        </div>
+        <div class="spec-label">Bluetooth &amp; USB-C</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-icon">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="3" y="5" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M6 5V4a3 3 0 0 1 6 0v1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </div>
+        <div class="spec-label">Offline Storage</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-icon">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="5" y="8" width="8" height="7" rx="1" stroke="currentColor" stroke-width="1.4"/><path d="M7 8V6a2 2 0 0 1 4 0v2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="9" cy="12" r="1" fill="currentColor"/></svg>
+        </div>
+        <div class="spec-label">PIN Protected</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STATS -->
+<section id="stats">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <span class="stat-number">5500<span class="accent">+</span></span>
+        <div class="stat-desc">Supported coins<br>and tokens</div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number">24<span class="accent">W</span></span>
+        <div class="stat-desc">Recovery phrase words<br>generated on-device</div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number"><span class="accent">0</span></span>
+        <div class="stat-desc">Private keys ever leave<br>the device — ever</div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number">100<span class="accent">%</span></span>
+        <div class="stat-desc">Physical confirmation<br>for every transaction</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="howitworks" class="section">
+  <div class="container">
+    <span class="section-label">How it works</span>
+    <h2 class="section-title">Three steps to<br>total self-custody.</h2>
+    <div class="steps-grid">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-title">Generate your seed</div>
+        <p class="step-desc">The device arrives completely blank. During first setup, you generate your 24-word seed phrase directly on the device itself — it never leaves the chip, and we never see it.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-title">Connect &amp; manage</div>
+        <p class="step-desc">Install the companion app on your phone or desktop and connect your VaultKey via USB-C or Bluetooth. View balances, initiate transfers, and manage multiple wallets — all from one place.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-title">Confirm physically</div>
+        <p class="step-desc">Every transaction must be reviewed and physically confirmed using the buttons on your device. The transaction details appear on-screen — nothing moves without your explicit approval.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="section">
+  <div class="container">
+    <div class="features-header">
+      <span class="section-label">Features</span>
+      <h2 class="section-title">Built for true<br>ownership.</h2>
+      <p class="section-sub">Every component of VaultKey was designed to give you full, uncompromised control over your digital assets.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10 2L3 5.5v5c0 3.87 3 7.5 7 8.5 4-1 7-4.63 7-8.5v-5L10 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 10l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="feature-name">Offline Key Storage</div>
+        <p class="feature-desc">Private keys are generated and stored exclusively on the device's Secure Element chip. They never touch the internet — not during setup, not ever.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="9" width="14" height="9" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M6 9V6a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="10" cy="14" r="1.5" fill="currentColor"/></svg>
+        </div>
+        <div class="feature-name">Physical Transaction Confirmation</div>
+        <p class="feature-desc">Every outgoing transaction must be confirmed by pressing the physical buttons on your device. No remote approval, no software bypass.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10 2L3 5.5v5c0 3.87 3 7.5 7 8.5 4-1 7-4.63 7-8.5v-5L10 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="feature-name">Secure Element Chip</div>
+        <p class="feature-desc">The certified Secure Element chip is hardened against physical and side-channel attacks — the same technology used in bank cards and passports.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 10h12M8 6l-4 4 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="10" r="2" stroke="currentColor" stroke-width="1.5"/></svg>
+        </div>
+        <div class="feature-name">Bluetooth &amp; USB-C</div>
+        <p class="feature-desc">Manage your portfolio from your mobile phone via Bluetooth or connect to a desktop via USB-C. Compact USB-stick size — fits on your keychain.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v4l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="feature-name">5500+ Supported Assets</div>
+        <p class="feature-desc">Bitcoin, Ethereum, Solana, BNB, XRP, Cardano, Avalanche, Polygon, and thousands more coins, tokens, and NFTs — all in one device.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 4h12v3H4zM4 9h12v3H4zM4 14h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="feature-name">Recovery Phrase Backup</div>
+        <p class="feature-desc">A standard 24-word BIP39 seed phrase provides full wallet recovery if your device is lost or damaged. Write it down and store it safely offline.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECURITY -->
+<section id="security">
+  <div class="container">
+    <div class="security-inner">
+      <div>
+        <span class="section-label security-label">Security</span>
+        <h2 class="security-title">Your seed.<br>Never <span>ours.</span></h2>
+        <p class="security-sub">We designed VaultKey around one principle: only you should ever have access to your funds. From factory to your hands, complete control stays with you.</p>
+        <ul class="security-points">
+          <li>Device ships completely blank and factory-fresh — no pre-loaded keys</li>
+          <li>Seed phrase is generated on the device during your first setup</li>
+          <li>We never see, store, or have access to your seed phrase</li>
+          <li>Private keys are generated offline and never leave the chip</li>
+          <li>All transactions are signed inside the device before broadcasting</li>
+          <li>PIN protection with automatic wipe after failed attempts</li>
+        </ul>
+      </div>
+      <div class="security-visual">
+        <div class="security-card">
+          <div class="security-card-row">
+            <span class="security-card-label">SEED PHRASE</span>
+            <span class="badge-green">ON DEVICE ONLY</span>
+          </div>
+          <div class="security-card-row">
+            <span class="security-card-label">PRIVATE KEYS</span>
+            <span class="badge-green">NEVER LEAVE CHIP</span>
+          </div>
+          <div class="security-card-row">
+            <span class="security-card-label">TX SIGNING</span>
+            <span class="badge-green">ON-DEVICE</span>
+          </div>
+          <div class="security-card-row">
+            <span class="security-card-label">INTERNET ACCESS</span>
+            <span class="security-card-value" style="color:#FF4444;">NONE</span>
+          </div>
+          <div class="security-card-row">
+            <span class="security-card-label">FACTORY STATE</span>
+            <span class="badge-green">BLANK</span>
+          </div>
+          <div class="security-card-row">
+            <span class="security-card-label">CHIP TYPE</span>
+            <span class="badge-blue">SECURE ELEMENT</span>
+          </div>
+          <div class="security-card-row">
+            <span class="security-card-label">PIN PROTECTION</span>
+            <span class="badge-green">ENABLED</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COINS -->
+<section id="coins" class="section">
+  <div class="container">
+    <div class="coins-header">
+      <span class="section-label">Supported Assets</span>
+      <h2 class="section-title">All the coins<br>you care about.</h2>
+      <p class="section-sub">VaultKey supports 5500+ cryptocurrencies, tokens, and NFTs out of the box.</p>
+    </div>
+    <div class="coins-grid">
+      <span class="coin-tag"><span class="coin-dot"></span>Bitcoin (BTC)</span>
+      <span class="coin-tag"><span class="coin-dot"></span>Ethereum (ETH)</span>
+      <span class="coin-tag"><span class="coin-dot"></span>Solana (SOL)</span>
+      <span class="coin-tag"><span class="coin-dot"></span>BNB</span>
+      <span class="coin-tag"><span class="coin-dot"></span>XRP</span>
+      <span class="coin-tag"><span class="coin-dot"></span>Cardano (ADA)</span>
+      <span class="coin-tag"><span class="coin-dot"></span>Avalanche (AVAX)</span>
+      <span class="coin-tag"><span class="coin-dot"></span>Polygon (MATIC)</span>
+      <span class="coin-tag"><span class="coin-dot"></span>Dogecoin (DOGE)</span>
+      <span class="coin-tag"><span class="coin-dot"></span>Litecoin (LTC)</span>
+      <span class="coin-tag"><span class="coin-dot"></span>Polkadot (DOT)</span>
+      <span class="coin-tag"><span class="coin-dot"></span>Cosmos (ATOM)</span>
+      <span class="coin-tag"><span class="coin-dot"></span>Chainlink (LINK)</span>
+      <span class="coin-tag"><span class="coin-dot"></span>Uniswap (UNI)</span>
+      <span class="coin-tag"><span class="coin-dot"></span>TRON (TRX)</span>
+      <span class="coin-tag"><span class="coin-dot"></span>ERC-20 Tokens</span>
+      <span class="coin-tag"><span class="coin-dot"></span>SPL Tokens</span>
+      <span class="coin-tag"><span class="coin-dot"></span>NFTs</span>
+      <span class="coin-tag" style="border-style:dashed;"><span class="coin-dot"></span>+ 5500 more</span>
+    </div>
+    <p class="coins-more">Full list of supported assets available in the companion app.</p>
+  </div>
+</section>
+
+<!-- MODELS -->
+<section id="models" class="section">
+  <div class="container">
+    <div class="models-header">
+      <span class="section-label">Models &amp; Pricing</span>
+      <h2 class="section-title">Choose your<br>VaultKey.</h2>
+      <p class="section-sub">No payment taken now — we contact you within 1 business day to confirm your order and arrange payment.</p>
+    </div>
+    <div class="models-grid">
+      <div class="model-card">
+        <div class="model-name">VaultKey Basic</div>
+        <div class="model-price">€79</div>
+        <ul class="model-features">
+          <li>USB-C connectivity</li>
+          <li>Small OLED screen</li>
+          <li>Two physical buttons</li>
+          <li>5500+ supported coins</li>
+          <li>24-word seed phrase</li>
+          <li>Secure Element chip</li>
+        </ul>
+        <button class="btn btn-outline-blue" style="width:100%;justify-content:center;" onclick="openOrderModal('VaultKey Basic — €79')">Order Basic</button>
+      </div>
+      <div class="model-card recommended">
+        <div class="model-badge">RECOMMENDED</div>
+        <div class="model-name">VaultKey Pro</div>
+        <div class="model-price">€129</div>
+        <ul class="model-features">
+          <li>USB-C + Bluetooth</li>
+          <li>Larger colour screen</li>
+          <li>Two physical buttons</li>
+          <li>5500+ supported coins</li>
+          <li>24-word seed phrase</li>
+          <li>Secure Element chip</li>
+        </ul>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="openOrderModal('VaultKey Pro — €129')">Order Pro</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="section">
+  <div class="container">
+    <div class="faq-header">
+      <span class="section-label">FAQ</span>
+      <h2 class="section-title">Common questions.</h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          What happens if I lose or break my device?
+          <div class="faq-icon"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        </button>
+        <div class="faq-a">Your 24-word recovery phrase is all you need to restore your entire wallet on a new VaultKey or any other compatible BIP39 hardware wallet. Store your seed phrase offline in a safe place — anyone with access to it can access your funds.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Does the device come with keys already loaded?
+          <div class="faq-icon"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        </button>
+        <div class="faq-a">No. Every VaultKey ships completely blank and factory-fresh. Your seed phrase is generated on the device during your first setup. We never see it, store it, or have any access to it — it is created entirely by the device itself.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Do I need internet to store crypto on VaultKey?
+          <div class="faq-icon"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        </button>
+        <div class="faq-a">No. Your private keys and seed phrase are stored completely offline inside the Secure Element chip. Internet is only needed when you use the companion app to broadcast a signed transaction to the blockchain — your keys never go online.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          How are transactions confirmed?
+          <div class="faq-icon"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        </button>
+        <div class="faq-a">Every transaction must be physically confirmed by pressing the buttons on your device. The recipient address and amount appear on the device screen for you to verify before signing. Without your physical confirmation, no transaction can be sent.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          What is a seed phrase and where should I store it?
+          <div class="faq-icon"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        </button>
+        <div class="faq-a">A seed phrase (or recovery phrase) is a set of 24 words that can regenerate your entire wallet. Write it down on paper and store it in a secure, offline location — such as a safe. Never store it digitally, never photograph it, and never share it with anyone, including us.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Are NFTs supported?
+          <div class="faq-icon"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        </button>
+        <div class="faq-a">Yes. VaultKey supports NFTs on Ethereum, Solana, Polygon, and other compatible networks. You can view, store, and transfer NFTs through the companion app while keeping their associated keys fully offline.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="container">
+    <div class="cta-inner">
+      <span class="section-label cta-label">Own your crypto</span>
+      <h2 class="cta-title">Not your keys,<br>not your <span>coins.</span></h2>
+      <p class="cta-sub">Take true ownership of your digital assets. Your keys, generated by you, stored offline by you — forever.</p>
+      <div class="cta-buttons">
+        <button class="btn btn-white" onclick="openModal('orderModal')">Order VaultKey Now</button>
+        <button class="btn btn-ghost" onclick="openModal('contactModal')">Contact us</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <div class="logo-icon" style="width:24px;height:24px;border-radius:5px;">
+            <svg viewBox="0 0 16 16" fill="none" style="width:13px;height:13px;"><rect x="3" y="7" width="10" height="8" rx="1.5" stroke="white" stroke-width="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="white" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11" r="1.2" fill="white"/></svg>
+          </div>
+          VaultKey
+        </div>
+        <p class="footer-tagline">Hardware crypto wallet for true self-custody. Your keys, your crypto.</p>
+        <div class="footer-contact">
+          <div>📍 Prosta 36, 00-838 Warszawa, Poland</div>
+          <div>📞 <a href="tel:+48513487900">+48 513 487 900</a></div>
+          <div>📧 <a href="mailto:compliance@vault-key.pro">compliance@vault-key.pro</a></div>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Product</div>
+        <ul class="footer-links">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#security">Security</a></li>
+          <li><a href="#coins">Supported Coins</a></li>
+          <li><a href="#models">Models &amp; Pricing</a></li>
+          <li><a href="#" onclick="openModal('orderModal');return false;">Order</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Support</div>
+        <ul class="footer-links">
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="#howitworks">How it works</a></li>
+          <li><a href="#" onclick="openModal('contactModal');return false;">Contact us</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Legal</div>
+        <ul class="footer-links">
+          <li><a href="#" onclick="openModal('privacyModal');return false;">Privacy Policy</a></li>
+          <li><a href="#" onclick="openModal('tosModal');return false;">Terms &amp; Conditions</a></li>
+          <li><a href="#" onclick="openModal('returnsModal');return false;">Returns &amp; Cancellation</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-disclaimer">Every device ships factory-fresh and completely blank. Your seed phrase is generated on the device during your first setup — we never see it, store it, or have access to it. We are not an exchange and do not provide trading, brokerage, or asset management services. Cryptocurrency investments carry risk. The value of digital assets can go up or down.</p>
+      <div class="footer-bottom-row">
+        <span class="footer-copy">© 2025 VaultKey · Prosta 36, 00-838 Warszawa, Poland</span>
+        <div class="footer-legal">
+          <a href="#" onclick="openModal('privacyModal');return false;">Privacy Policy</a>
+          <a href="#" onclick="openModal('tosModal');return false;">Terms &amp; Conditions</a>
+          <a href="#" onclick="openModal('returnsModal');return false;">Returns</a>
+          <a href="mailto:compliance@vault-key.pro">compliance@vault-key.pro</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ══ MODALS ══ -->
+
+<!-- ORDER MODAL -->
+<div class="modal-overlay" id="orderModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title">Order VaultKey</div>
+        <div style="font-size:13px;color:var(--gray-500);margin-top:4px;">Ships within 1–3 business days from Warsaw</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('orderModal')">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="orderBody">
+      <div class="form-notice">
+        <strong>No payment is taken now.</strong> We will contact you within 1 business day to confirm your order and arrange payment.
+      </div>
+      <div style="margin-bottom:20px;">
+        <div class="form-label" style="margin-bottom:10px;">Select model</div>
+        <div class="product-options">
+          <div class="product-opt selected" id="opt-basic" onclick="selectProduct(this,'VaultKey Basic — €79')">
+            <div class="product-opt-name">VaultKey Basic</div>
+            <div class="product-opt-price">€79 · USB-C</div>
+          </div>
+          <div class="product-opt" id="opt-pro" onclick="selectProduct(this,'VaultKey Pro — €129')">
+            <div class="product-opt-name">VaultKey Pro</div>
+            <div class="product-opt-price">€129 · USB-C + Bluetooth</div>
+          </div>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">First name *</label>
+          <input type="text" class="form-input" placeholder="Jan">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last name *</label>
+          <input type="text" class="form-input" placeholder="Kowalski">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Email address *</label>
+          <input type="email" class="form-input" placeholder="jan@example.com">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Delivery address *</label>
+          <input type="text" class="form-input" placeholder="Street and number">
+        </div>
+        <div class="form-group">
+          <label class="form-label">City *</label>
+          <input type="text" class="form-input" placeholder="Warsaw">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Postcode *</label>
+          <input type="text" class="form-input" placeholder="00-001">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Country *</label>
+          <select class="form-select">
+            <option>Poland</option>
+            <option>Germany</option>
+            <option>France</option>
+            <option>Netherlands</option>
+            <option>Austria</option>
+            <option>Switzerland</option>
+            <option>United Kingdom</option>
+            <option>Other EU country</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Quantity</label>
+          <select class="form-select">
+            <option>1 device</option>
+            <option>2 devices</option>
+            <option>3–5 devices</option>
+            <option>6+ devices</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:20px;">
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:15px;" onclick="submitOrder()">
+          Submit Order Request
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <p class="form-note">By submitting you agree to our <a href="#" onclick="closeModal('orderModal');openModal('tosModal')">Terms &amp; Conditions</a> and <a href="#" onclick="closeModal('orderModal');openModal('privacyModal')">Privacy Policy</a>. Order requests are non-binding until confirmed in writing by VaultKey.</p>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT MODAL -->
+<div class="modal-overlay" id="contactModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title">Get in touch</div>
+        <div style="font-size:13px;color:var(--gray-500);margin-top:4px;">We reply within one business day</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('contactModal')">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="contactBody">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">First name *</label>
+          <input type="text" class="form-input" placeholder="Jan">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last name *</label>
+          <input type="text" class="form-input" placeholder="Kowalski">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Email address *</label>
+          <input type="email" class="form-input" placeholder="jan@example.com">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Company (optional)</label>
+          <input type="text" class="form-input" placeholder="Acme sp. z o.o.">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Subject *</label>
+          <select class="form-select">
+            <option value="">Select a topic…</option>
+            <option>Order inquiry</option>
+            <option>Technical support</option>
+            <option>Returns &amp; refunds</option>
+            <option>Partnership inquiry</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Message *</label>
+          <textarea class="form-textarea" placeholder="Tell us how we can help…"></textarea>
+        </div>
+      </div>
+      <div style="margin-top:20px;">
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:15px;" onclick="submitContact()">
+          Send message
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div style="margin-top:28px;padding-top:24px;border-top:1px solid var(--border);">
+        <div class="footer-col-title" style="margin-bottom:10px;">Direct contact</div>
+        <div style="font-size:14px;color:var(--gray-500);line-height:2.2;">
+          <div>📧 <a href="mailto:compliance@vault-key.pro" style="color:var(--blue);text-decoration:none;">compliance@vault-key.pro</a></div>
+          <div>📞 <a href="tel:+48513487900" style="color:var(--gray-700);text-decoration:none;">+48 513 487 900</a></div>
+          <div>📍 Prosta 36, 00-838 Warszawa, Poland</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRIVACY POLICY MODAL -->
+<div class="modal-overlay" id="privacyModal">
+  <div class="modal modal-wide">
+    <div class="modal-head">
+      <div class="modal-title">Privacy Policy</div>
+      <button class="modal-close" onclick="closeModal('privacyModal')">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="legal-body">
+      <p class="legal-date">Last updated: 1 June 2025</p>
+      <div class="legal-address">
+        <strong>VaultKey</strong><br>
+        Prosta 36, 00-838 Warszawa, Poland<br>
+        E-mail: <a href="mailto:compliance@vault-key.pro">compliance@vault-key.pro</a><br>
+        Phone: <a href="tel:+48513487900">+48 513 487 900</a>
+      </div>
+      <h2>1. Introduction and Scope</h2>
+      <p>VaultKey ("we", "us", or "our") is committed to protecting the privacy of every individual who interacts with our website, products, and services. This Privacy Policy explains what personal data we collect, how we use it, with whom we share it, and what rights you have under the General Data Protection Regulation (GDPR), the Polish Act on Personal Data Protection (UODO), and other applicable laws.</p>
+      <p>This Policy applies to all users of vault-key.pro, purchasers of VaultKey hardware products, and anyone who contacts us. It does not apply to third-party services linked from our site.</p>
+      <h2>2. Data Controller</h2>
+      <p>The data controller responsible for your personal data is VaultKey, Prosta 36, 00-838 Warszawa, Poland. For privacy-related questions, contact us at <a href="mailto:compliance@vault-key.pro">compliance@vault-key.pro</a>.</p>
+      <h2>3. Personal Data We Collect</h2>
+      <p>We collect personal data in the following categories:</p>
+      <ul>
+        <li><strong>Identity data:</strong> first name, last name.</li>
+        <li><strong>Contact data:</strong> delivery address, email address, telephone number.</li>
+        <li><strong>Transaction data:</strong> details about order requests and order history.</li>
+        <li><strong>Technical data:</strong> IP address, browser type, operating system, and access logs for security purposes.</li>
+        <li><strong>Support data:</strong> information provided when you contact us for assistance.</li>
+      </ul>
+      <p>We do not collect special categories of personal data (e.g., health, biometric, or financial data beyond what is necessary for order fulfilment). We do not knowingly collect data from individuals under 16 years of age. We do not collect or store any cryptocurrency wallet keys, seed phrases, or private keys — these remain solely with you.</p>
+      <h2>4. Legal Basis for Processing</h2>
+      <p>We process your personal data on the following legal bases under Art. 6 GDPR:</p>
+      <ul>
+        <li><strong>Performance of a contract (Art. 6(1)(b) GDPR):</strong> processing necessary to handle your order request, arrange delivery, and provide customer support.</li>
+        <li><strong>Legal obligation (Art. 6(1)(c) GDPR):</strong> processing required under Polish tax and consumer-protection law.</li>
+        <li><strong>Legitimate interests (Art. 6(1)(f) GDPR):</strong> fraud prevention and website security.</li>
+        <li><strong>Consent (Art. 6(1)(a) GDPR):</strong> where you have given clear consent, e.g., for marketing communications. You may withdraw consent at any time.</li>
+      </ul>
+      <h2>5. How We Use Your Data</h2>
+      <p>We use your personal data to: process and fulfil order requests; communicate about your order; provide customer support; comply with legal obligations; and ensure website and transaction security.</p>
+      <h2>6. Cookies</h2>
+      <p>We use strictly necessary cookies to operate our website (session management). We do not use advertising, social media tracking, or third-party analytics cookies without your consent.</p>
+      <h2>7. Data Sharing and Third Parties</h2>
+      <p>We do not sell or rent your personal data. We share data only with:</p>
+      <ul>
+        <li><strong>Logistics providers</strong> for order delivery, bound by Data Processing Agreements.</li>
+        <li><strong>Cloud infrastructure providers</strong> within the EU/EEA.</li>
+        <li><strong>Public authorities</strong> where required by Polish or EU law.</li>
+      </ul>
+      <p>We do not transfer personal data outside the EU/EEA unless appropriate safeguards exist (Standard Contractual Clauses or adequacy decisions).</p>
+      <h2>8. Data Retention</h2>
+      <p>We retain personal data only as long as necessary. Order data is retained for 5 years as required by Polish accounting law. Log files are retained for a maximum of 30 days for security purposes.</p>
+      <h2>9. Your Rights</h2>
+      <p>Under GDPR, you have the right to: access your data (Art. 15); rectify inaccurate data (Art. 16); erasure where conditions are met (Art. 17); restrict processing (Art. 18); data portability (Art. 20); and object to processing (Art. 21). To exercise these rights, email <a href="mailto:compliance@vault-key.pro">compliance@vault-key.pro</a>. You also have the right to lodge a complaint with the Polish Data Protection Authority (UODO), ul. Stawki 2, 00-193 Warszawa, Poland.</p>
+      <h2>10. Security</h2>
+      <p>We implement appropriate technical and organisational measures including TLS encryption, role-based access control, and regular security reviews. No internet transmission is 100% secure.</p>
+      <h2>11. Changes to This Policy</h2>
+      <p>We may update this Policy periodically. Material changes will be posted on our website. The date at the top indicates the most recent revision.</p>
+    </div>
+  </div>
+</div>
+
+<!-- TERMS & CONDITIONS MODAL -->
+<div class="modal-overlay" id="tosModal">
+  <div class="modal modal-wide">
+    <div class="modal-head">
+      <div class="modal-title">Terms &amp; Conditions</div>
+      <button class="modal-close" onclick="closeModal('tosModal')">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="legal-body">
+      <p class="legal-date">Last updated: 1 June 2025</p>
+      <div class="legal-address">
+        <strong>VaultKey</strong><br>
+        Prosta 36, 00-838 Warszawa, Poland<br>
+        E-mail: <a href="mailto:compliance@vault-key.pro">compliance@vault-key.pro</a><br>
+        Phone: <a href="tel:+48513487900">+48 513 487 900</a>
+      </div>
+      <h2>1. Parties and Scope</h2>
+      <p>These Terms and Conditions ("Terms") govern the relationship between VaultKey ("we", "us", "VaultKey") and you ("Customer", "you") regarding the purchase of VaultKey hardware crypto wallets through our website vault-key.pro. By submitting an order request or using our services, you confirm that you have read, understood, and agree to be bound by these Terms.</p>
+      <h2>2. Order Requests — Non-Binding Nature</h2>
+      <p>Order requests submitted via this website are <strong>non-binding</strong> until confirmed in writing by VaultKey. Upon receiving your request, we will contact you within 1 business day by email or telephone to confirm availability, agree on payment method, and issue a written order confirmation. A binding contract is formed only upon our written order confirmation. We reserve the right to decline any order request.</p>
+      <h2>3. Payment</h2>
+      <p>No payment is taken at the time of submitting an order request. Payment details and methods will be communicated to you during order confirmation. Full payment is required before shipment unless otherwise agreed in writing.</p>
+      <h2>4. Prices and VAT</h2>
+      <p>Prices are stated in Euros (€) and are inclusive of Polish VAT (23%) where applicable to Polish customers. For customers in other EU countries, VAT treatment may vary in accordance with EU VAT rules. International customers outside the EU may be subject to customs duties and local taxes, for which the customer is solely responsible.</p>
+      <h2>5. Shipping and Delivery</h2>
+      <p>We ship from Warsaw, Poland within 1–3 business days of confirmed and paid orders. Standard delivery within Poland takes 1–3 business days; EU delivery takes 3–7 business days. We are not responsible for delays caused by customs, carrier disruptions, or force majeure events.</p>
+      <h2>6. Product Description — Important Notice</h2>
+      <p>Every VaultKey device ships completely blank and factory-fresh. The seed phrase and private keys are generated by the buyer on the device during first setup. VaultKey never has access to, stores, or transmits any seed phrases or private keys. The customer is solely responsible for the safekeeping of their seed phrase. VaultKey is not a custodian of any cryptocurrency assets and does not provide exchange, brokerage, or asset management services.</p>
+      <h2>7. Right of Withdrawal (Consumer Customers)</h2>
+      <p>If you are a consumer (a natural person acting outside your trade, business, or profession) resident in the EU/EEA, you have the right to withdraw from the contract without giving any reason within <strong>14 days</strong> of the day on which you take physical possession of the goods, in accordance with the EU Consumer Rights Directive (2011/83/EU) and the Polish Consumer Rights Act (Ustawa o prawach konsumenta). To exercise this right, inform us by an unambiguous statement (e.g., email to <a href="mailto:compliance@vault-key.pro">compliance@vault-key.pro</a>) before the withdrawal period expires. You must return the goods in original, unactivated condition within 14 days of notifying us. Return shipping costs are borne by the customer. We will reimburse the purchase price no later than 14 days after receiving the returned goods.</p>
+      <p>The right of withdrawal does not apply to business customers or to devices that have been activated (i.e., where a seed phrase has been generated on the device).</p>
+      <h2>8. Warranty</h2>
+      <p>VaultKey hardware products are covered by a 2-year statutory warranty for consumers under Polish law (Kodeks cywilny). The warranty covers manufacturing defects under normal use. It does not cover damage from misuse, physical damage, unauthorised modifications, or loss/theft of the seed phrase. To claim warranty service, contact <a href="mailto:compliance@vault-key.pro">compliance@vault-key.pro</a> with proof of purchase.</p>
+      <h2>9. Limitation of Liability</h2>
+      <p>To the maximum extent permitted by applicable law, VaultKey shall not be liable for any indirect, incidental, or consequential damages arising from the use of our products. VaultKey is not liable for any loss of cryptocurrency assets resulting from the loss, theft, or disclosure of a seed phrase, as seed phrases are generated solely by the customer and are not known to VaultKey. Our total aggregate liability shall not exceed the amount paid by you for the product in question.</p>
+      <h2>10. Governing Law and Dispute Resolution</h2>
+      <p>These Terms are governed by the laws of the Republic of Poland. For consumer customers in the EU, mandatory consumer protection laws of your country of residence also apply. Disputes shall be subject to the jurisdiction of the courts in Warsaw, Poland, except where mandatory consumer protection rules provide otherwise. The European Commission provides an Online Dispute Resolution (ODR) platform at <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener">https://ec.europa.eu/consumers/odr</a>. Our email address for ODR purposes is <a href="mailto:compliance@vault-key.pro">compliance@vault-key.pro</a>.</p>
+      <h2>11. Changes to These Terms</h2>
+      <p>We reserve the right to update these Terms. Material changes will be posted on our website. Continued use of our services after the effective date constitutes acceptance of the revised Terms.</p>
+    </div>
+  </div>
+</div>
+
+<!-- RETURNS & CANCELLATION MODAL -->
+<div class="modal-overlay" id="returnsModal">
+  <div class="modal modal-wide">
+    <div class="modal-head">
+      <div class="modal-title">Returns &amp; Cancellation</div>
+      <button class="modal-close" onclick="closeModal('returnsModal')">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="legal-body">
+      <p class="legal-date">Last updated: 1 June 2025</p>
+      <div class="legal-address">
+        <strong>VaultKey</strong><br>
+        Prosta 36, 00-838 Warszawa, Poland<br>
+        E-mail: <a href="mailto:compliance@vault-key.pro">compliance@vault-key.pro</a><br>
+        Phone: <a href="tel:+48513487900">+48 513 487 900</a>
+      </div>
+      <h2>1. Your Right of Withdrawal</h2>
+      <p>As an EU/EEA consumer, you have the right to withdraw from your purchase without giving any reason within <strong>14 calendar days</strong> of the day you (or a third party you designate, other than the carrier) take physical possession of the goods. This right is provided under the EU Consumer Rights Directive (2011/83/EU) and the Polish Consumer Rights Act.</p>
+      <h2>2. How to Exercise Your Right of Withdrawal</h2>
+      <p>To exercise the right of withdrawal, you must inform us of your decision by an unambiguous statement before the 14-day period expires. You may:</p>
+      <ul>
+        <li>Send an email to <a href="mailto:compliance@vault-key.pro">compliance@vault-key.pro</a> with your name, order reference, and a statement of your intention to withdraw.</li>
+        <li>Call us at <a href="tel:+48513487900">+48 513 487 900</a> during business hours (Monday–Friday, 9:00–17:00 CET).</li>
+        <li>Write to us at: VaultKey, Prosta 36, 00-838 Warszawa, Poland.</li>
+      </ul>
+      <p>We will acknowledge your withdrawal request promptly by email.</p>
+      <h2>3. Conditions for Return</h2>
+      <p>To be eligible for a return and refund under the right of withdrawal, the device must:</p>
+      <ul>
+        <li>Be in its <strong>original, unactivated condition</strong> — meaning no seed phrase has been generated on the device.</li>
+        <li>Be returned in its <strong>original packaging</strong>, including all accessories and documentation.</li>
+        <li>Show no signs of damage, misuse, or tampering.</li>
+      </ul>
+      <p><strong>Important:</strong> Once a seed phrase has been generated on the device (i.e., the device has been activated and used to store cryptographic keys), the right of withdrawal cannot apply, as the device is considered activated digital content under applicable EU law. This is to protect the security and integrity of crypto wallet functionality.</p>
+      <h2>4. Return Shipping</h2>
+      <p>You are responsible for the direct cost of returning the goods to us. We recommend using a tracked shipping service, as we cannot be held responsible for items lost in transit. Return address: VaultKey, Prosta 36, 00-838 Warszawa, Poland.</p>
+      <h2>5. Refund</h2>
+      <p>Upon receipt and inspection of the returned goods, we will process your refund within <strong>14 days</strong> using the same payment method used for the original purchase. We may withhold the refund until we have received the goods or you have provided proof of return shipment, whichever is earlier.</p>
+      <h2>6. Warranty Returns</h2>
+      <p>If your device is faulty or defective on arrival or develops a manufacturing defect within the 2-year statutory warranty period, please contact us at <a href="mailto:compliance@vault-key.pro">compliance@vault-key.pro</a> with your order reference and a description of the defect. We will arrange a repair, replacement, or refund at no cost to you. Warranty does not cover accidental damage, misuse, or loss/compromise of your seed phrase.</p>
+      <h2>7. Cancellation of Order Requests</h2>
+      <p>Since order requests are non-binding until we issue a written confirmation, you may cancel your request at any time before receiving our written order confirmation simply by notifying us by email or phone. No cancellation fee applies at this stage.</p>
+      <h2>8. Non-Consumer Customers</h2>
+      <p>Business customers (legal entities or natural persons acting within their trade or profession) are not entitled to the 14-day right of withdrawal. Returns or cancellations for business customers are subject to separate agreement in writing.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Modal system
+  function openModal(id) {
+    document.getElementById(id).classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('active');
+    document.body.style.overflow = '';
+  }
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === this) closeModal(this.id);
+    });
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-overlay.active').forEach(m => closeModal(m.id));
+    }
+  });
+
+  // Product selector
+  function selectProduct(el, name) {
+    document.querySelectorAll('.product-opt').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  // Open order modal with pre-selected model
+  function openOrderModal(modelName) {
+    openModal('orderModal');
+    if (modelName && modelName.includes('Pro')) {
+      document.getElementById('opt-basic').classList.remove('selected');
+      document.getElementById('opt-pro').classList.add('selected');
+    } else {
+      document.getElementById('opt-pro').classList.remove('selected');
+      document.getElementById('opt-basic').classList.add('selected');
+    }
+  }
+
+  // Form submissions
+  function submitOrder() {
+    const body = document.getElementById('orderBody');
+    body.innerHTML = `
+      <div class="form-success">
+        <div class="form-success-icon">✅</div>
+        <h3>Order request received!</h3>
+        <p>Thank you. We will contact you within 1 business day at the email address you provided to confirm your order and arrange payment.</p>
+        <div style="margin-top:24px;">
+          <button class="btn btn-secondary" onclick="closeModal('orderModal')" style="margin:0 auto;">Close</button>
+        </div>
+      </div>`;
+  }
+  function submitContact() {
+    const body = document.getElementById('contactBody');
+    body.innerHTML = `
+      <div class="form-success">
+        <div class="form-success-icon">📬</div>
+        <h3>Message sent!</h3>
+        <p>Thanks for reaching out. Our team will get back to you within one business day at the email address you provided.</p>
+        <div style="margin-top:24px;">
+          <button class="btn btn-secondary" onclick="closeModal('contactModal')" style="margin:0 auto;">Close</button>
+        </div>
+      </div>`;
+  }
+
+  // Mobile nav
+  function toggleMenu() {
+    document.getElementById('navLinks').classList.toggle('open');
+  }
+
+  // FAQ accordion
+  function toggleFaq(btn) {
+    const item = btn.parentElement;
+    const wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!wasOpen) item.classList.add('open');
+  }
+
+  // Scroll-reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.feature-card, .step, .model-card, .stat-item, .coin-tag').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    observer.observe(el);
+  });
+
+  // Navbar scroll effect
+  window.addEventListener('scroll', () => {
+    const nav = document.getElementById('mainNav');
+    if (window.scrollY > 20) {
+      nav.style.boxShadow = '0 2px 20px rgba(0,0,0,0.08)';
+    } else {
+      nav.style.boxShadow = 'none';
+    }
+  });
+</script>
+</body>
+</html>
